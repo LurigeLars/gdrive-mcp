@@ -3,7 +3,7 @@
 [![CI](https://github.com/LurigeLars/gdrive-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/LurigeLars/gdrive-mcp/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/LurigeLars/gdrive-mcp/actions/workflows/codeql.yml/badge.svg)](https://github.com/LurigeLars/gdrive-mcp/actions/workflows/codeql.yml)
 [![Static analysis](https://github.com/LurigeLars/gdrive-mcp/actions/workflows/static-analysis.yml/badge.svg)](https://github.com/LurigeLars/gdrive-mcp/actions/workflows/static-analysis.yml)
-![Python](https://img.shields.io/badge/python-3.12-blue)
+![Python](https://img.shields.io/badge/python-3.14-blue)
 
 A self-hosted Model Context Protocol (MCP) server for Google Drive, Docs and Sheets with
 a **server-enforced folder boundary**.
@@ -121,7 +121,7 @@ choose exactly which folders and write surfaces are available.
 
 Requirements:
 
-- Python 3.12
+- Python 3.14
 - [uv](https://docs.astral.sh/uv/)
 - a Google Cloud OAuth Desktop client
 - Drive, Docs and Sheets APIs enabled
@@ -132,7 +132,7 @@ machine paths and gateway values must stay in ignored local configuration.
 
 ## Setup
 
-Requirements: Python 3.12, `uv`, a Google Cloud OAuth Desktop client, and the Drive/Docs/Sheets APIs enabled.
+Requirements: Python 3.14, `uv`, a Google Cloud OAuth Desktop client, and the Drive/Docs/Sheets APIs enabled.
 
 ```bash
 uv sync --dev
@@ -243,7 +243,7 @@ task rather than an implied property of the Windows DPAPI implementation.
 
 ## Optional Cloudflare gateway
 
-The optional Docker/Cloudflare gateway uses the shared local-only `dockerlocal-gateway:node-26.13.1-r1` image. Provision it first with the reviewed `build-gateway-runtime.ps1` in [Docker-MCP](https://github.com/LurigeLars/Docker-MCP) (pinned Node base, Alpine package upgrades, unused npm removed, immutable Scout review). The image is never pulled from a registry. For independent deployments, build and review the same versioned image locally from that recipe before starting Compose; normal non-Docker MCP operation is unchanged.
+The optional Docker/Cloudflare gateway uses the shared local-only `dockerlocal-gateway:node-26.13.1-r2` image. Provision it first with the reviewed `build-gateway-runtime.ps1` in [Docker-MCP](https://github.com/LurigeLars/Docker-MCP) (pinned Node base, Alpine package upgrades, unused npm removed, immutable Scout review). The image is never pulled from a registry. For independent deployments, build and review the same versioned image locally from that recipe before starting Compose; normal non-Docker MCP operation is unchanged.
 
 
 `compose.public.yaml` runs the Node gateway used by the shared Cloudflare Tunnel. Runtime Access settings are loaded from the local gitignored file:

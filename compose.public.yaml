@@ -5,7 +5,7 @@ name: gdrive-public
 services:
   gateway:
     # Reviewed local gateway runtime; never pull this local-only tag from a registry.
-    image: dockerlocal-gateway:node-26.13.1-r1
+    image: dockerlocal-gateway:node-26.13.1-r2
     pull_policy: never
     container_name: gdrive-gateway
     command: ["node", "/app/gateway.mjs"]

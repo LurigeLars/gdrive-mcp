@@ -2,7 +2,7 @@
 name = "gdrive-mcp"
 version = "0.1.0"
 description = "Own MCP server for Google Drive, Docs and Sheets, fenced to allowed folders"
-requires-python = ">=3.12,<3.13"
+requires-python = ">=3.14,<3.15"
 dependencies = [
     "google-auth[requests]>=2.30",
     "mcp>=2.3.0",
