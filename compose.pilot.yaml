@@ -1,0 +1,35 @@
+services:
+  backend:
+    build: .
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    volumes:
+      - pilot-state:/var/lib/drivemcp/gdrive-mcp
+      - type: bind
+        source: ./config.example.toml
+        target: /app/config.toml
+        read_only: true
+        bind:
+          create_host_path: false
+    tmpfs:
+      - /tmp:mode=1777,size=64m
+    healthcheck:
+      # An unauthenticated GET without an MCP session reaches the HTTP app without OAuth.
+      test:
+        - CMD
+        - /app/.venv/bin/python
+        - -c
+        - >-
+          from http.client import HTTPConnection;
+          conn = HTTPConnection("127.0.0.1", 8766, timeout=2);
+          conn.request("GET", "/mcp", headers={"Accept": "text/event-stream"});
+          raise SystemExit(conn.getresponse().status != 400)
+      interval: 5s
+      timeout: 3s
+      start_period: 10s
+      retries: 3
+
+volumes:
+  pilot-state:

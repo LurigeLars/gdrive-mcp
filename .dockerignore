@@ -1,0 +1,5 @@
+**
+!pyproject.toml
+!uv.lock
+!gdrive_mcp/
+!gdrive_mcp/**/*.py
