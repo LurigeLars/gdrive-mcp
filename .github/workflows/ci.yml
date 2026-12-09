@@ -30,3 +30,11 @@ jobs:
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
       - run: uv sync --dev --locked
       - run: uv run pytest -q
+      - name: Verify the offline container pilot
+        if: runner.os == 'Linux'
+        run: |
+          docker compose -p drive-ci -f compose.pilot.yaml up --build --wait --wait-timeout 60
+          docker compose -p drive-ci -f compose.pilot.yaml exec -T backend /app/.venv/bin/python - < scripts/container_smoke.py
+      - name: Stop the offline container pilot
+        if: always() && runner.os == 'Linux'
+        run: docker compose -p drive-ci -f compose.pilot.yaml down

@@ -163,6 +163,27 @@ Runtime filesystem locations are intentionally fixed rather than environment-ove
 
 This prevents inherited process environment variables from redirecting sensitive reads or writes to arbitrary filesystem paths. Never commit the token or other credential material.
 
+## Offline Docker pilot
+
+Use the isolated Compose project to build the locked Linux backend and check the
+existing Streamable HTTP entry point on the container's own loopback interface.
+The pilot has no container networking, uses the example policy and has no OAuth
+token. It can exercise the tool catalog, local usage reporting and fail-closed
+Drive calls.
+
+```bash
+docker compose -p drive-pilot -f compose.pilot.yaml up --build --wait --wait-timeout 60
+docker compose -p drive-pilot -f compose.pilot.yaml exec -T backend /app/.venv/bin/python - < scripts/container_smoke.py
+docker compose -p drive-pilot -f compose.pilot.yaml down
+```
+
+The pilot uses a dedicated volume for synthetic state. It survives recreation
+and can be inspected with a separate run of the same pilot. Index build, update
+and root-policy behavior have fixture tests. A live migration requires a
+separately approved OAuth bootstrap and refresh path, access to the intended
+embedding service, and one scheduler for the existing index command. Keep live
+OAuth material and persistent index and audit state out of the pilot project.
+
 ## Connecting a client
 
 The server speaks stdio for local clients and streamable HTTP on loopback for local agents that
