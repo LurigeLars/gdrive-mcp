@@ -1,7 +1,11 @@
 from __future__ import annotations
 
+import json
 import re
 import zlib
+from dataclasses import replace
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from threading import Thread
 
 import numpy as np
 import pytest
@@ -109,6 +113,55 @@ def test_update_applies_changes(setup):
     assert (s.indexed, s.removed) == (1, 1)
     assert idx.search("rymden", 1)[0]["id"] == "N1"
     assert "N2" not in {r["id"] for r in idx.search("volvo", 5)}
+
+
+def test_index_cycle_through_ollama_http(setup):
+    api, fixture = setup
+    requests = []
+
+    class OllamaFixture(BaseHTTPRequestHandler):
+        def do_POST(self):
+            payload = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            requests.append((self.path, payload))
+            vectors = fake_embed(payload["input"], "").tolist()
+            body = json.dumps({"embeddings": vectors}).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, *_):
+            pass
+
+    with ThreadingHTTPServer(("127.0.0.1", 0), OllamaFixture) as server:
+        worker = Thread(target=server.serve_forever)
+        worker.start()
+        try:
+            config = replace(fixture.cfg, ollama_url=f"http://127.0.0.1:{server.server_port}")
+            index = Index(fixture.path, fixture.tools, config)
+            build = index.build(log=lambda *_: None)
+            assert build.indexed == 2 and not build.errors
+            assert index.search("laxen i älven", 1)[0]["id"] == "N1"
+
+            api.items["N1"]["modifiedTime"] = "2026-09-18T00:00:00.000Z"
+            api.texts["N1"] = "rymden och raketer"
+            api.items["N2"]["parents"] = ["OTHER"]
+            api.changes = [{"fileId": fid, "file": api.items[fid]} for fid in ("N1", "N2")]
+            update = index.update()
+            assert (update.indexed, update.removed, update.errors) == (1, 1, [])
+
+            reopened = Index(index.path, fixture.tools, config)
+            hits = reopened.search("raketer", 5)
+            assert {hit["id"] for hit in hits} == {"N1"}
+            assert any("raketer" in hit["snippet"] for hit in hits)
+        finally:
+            server.shutdown()
+            worker.join()
+
+    assert all(path == "/api/embed" and payload["model"] == config.model for path, payload in requests)
+    prefixes_seen = {text.split(":")[0] for _, payload in requests for text in payload["input"]}
+    assert prefixes_seen == {"title", "task"}
 
 
 def test_vectors_are_not_reloaded_on_every_change(tmp_path):
