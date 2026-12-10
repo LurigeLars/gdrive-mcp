@@ -14,6 +14,7 @@ FROM python AS runtime
 USER 0:0
 WORKDIR /app
 ENV HOME=/var/lib/drivemcp \
+    SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt \
     PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1
 # Use the vendor RPM transaction to remove pip and its vendored code from the runtime.
@@ -25,4 +26,5 @@ RUN ["/usr/sbin/python3", "-c", "\nimport os\nfrom pathlib import Path\nroot = P
 COPY --from=build /app/.venv /app/.venv
 COPY gdrive_mcp/ gdrive_mcp/
 USER 10001:10001
+RUN ["/app/.venv/bin/python", "-c", "import ssl; assert ssl.create_default_context().cert_store_stats()['x509_ca'] > 0"]
 CMD ["/app/.venv/bin/python", "-m", "gdrive_mcp.server", "--http", "8766"]
