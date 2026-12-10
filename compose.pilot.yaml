@@ -1,5 +1,6 @@
 services:
   backend:
+    platform: linux/amd64
     build: .
     network_mode: none
     read_only: true
